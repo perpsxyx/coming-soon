@@ -782,9 +782,9 @@
     function resume() { if (state !== 'paused') return; state = 'play'; hold = 0; $('ov').style.display = 'none'; sync() }
     pb.addEventListener('pointerdown', e => { e.stopPropagation(); pause() });
     addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { state === 'play' ? pause() : resume() } });
-    let hold = 0, level = 0, banner = null, flagTime = 0;
+    let hold = 0, level = 0, banner = null, flagTime = 0, graceLeft = 0; // graceLeft: 120 ticks = 2s safe time after a flag / after tapping to start
     const down = () => {
-      if (state === 'ready') { hold = 1; state = 'play'; last = performance.now(); sync() }
+      if (state === 'ready') { hold = 1; state = 'play'; last = performance.now(); graceLeft = 120; rocks = []; sync() }
       else if (state === 'play') hold = 1;
     }; const up = () => { hold = 0 };
     addEventListener('keydown', e => {
@@ -945,7 +945,7 @@
         bolt.x -= shotSpeed() * d;
         if (oldX >= px() - playerWidth() * .37 && bolt.x <= px() + playerWidth() * .37 && Math.abs(bolt.y - py) < shH() * .30 + 2) {
           bolt.x = -100;
-          if (++playerHits >= maxHits) return true;
+          if (graceLeft <= 0 && ++playerHits >= maxHits) return true;
         }
       }
       bolts = bolts.filter(b => b.x > -24);
@@ -1037,7 +1037,7 @@
     function mkFlag() { flags.push({ x: W + 12, number: level + 1, passed: false }) }
     const poleHeight = () => portraitFlight() ? 73 * unit() : Math.min(132, Math.max(36, H * .126));
     function levelUp(number, x, y) {
-      level = number; rocks = []; spawnD = 250; playCue('level'); planVents(); hud(); banner = { l: 72 };
+      level = number; rocks = []; spawnD = 250; graceLeft = 120; playCue('level'); planVents(); hud(); banner = { l: 72 };
       const colors = ['#e8be68', '#fff6e2', '#c2a375', '#e5ddd1'];
       for (let i = 0; i < 18; i++)parts.push({ x, y, vx: R(-2.8, 2.8), vy: R(-4.5, -1.2), life: R(30, 50), c: colors[i % 4], s: R(2, 4), confetti: true, angle: R(0, 6) });
     }
@@ -1126,21 +1126,22 @@
       const cruiseSpeed = flightSpeed(level);
       speed += (cruiseSpeed - speed) * (1 - Math.exp(-d / 45));
       floorX += speed * d;
+      if (graceLeft > 0) graceLeft -= d;
       vy += (hold ? -.55 : .42) * d; vy = Math.max(-6.5, Math.min(9, vy)); py += vy * d; if (py < shH() * .6) { py = shH() * .6; vy = Math.max(vy, 0) }
-      if (py + shH() * .38 > gY()) return end('You hit the moon floor!');
+      if (py + shH() * .38 > gY()) { if (graceLeft > 0) { py = gY() - shH() * .38; vy = Math.min(vy, 0) } else return end('You hit the moon floor!') }
       if (advanceRaid(d)) return end('Your ship took ten enemy hits!');
       if (!raider) spawnD -= speed * d;
       coinD -= speed * d;
-      if (!raider && spawnD <= 0) {
+      if (!raider && graceLeft <= 0 && spawnD <= 0) {
         mkRock();
         const spacing = rockRange(250, 370) * (1 - .22 * difficulty);
         spawnD = Math.max(rw() + 115, spacing);
       }
       if (coinD <= 0) { mkCoin(); coinD = coinRange(440, 680) }
       if (!flags.some(f => !f.passed)) { flagTime += d; if (flagTime >= (level === 0 ? 3 * 60 : checkpointInterval)) { mkFlag(); flagTime = 0 } }
-      if (!raider && updateFire(d)) return end('You hit a fireball!');
+      if (!raider && updateFire(d) && graceLeft <= 0) return end('You hit a fireball!');
       if (banner) { banner.l -= d; if (banner.l <= 0) banner = null }
-      for (const r of rocks) { r.x -= speed * d; if (hit(r)) return end('You crashed into a stone!'); }
+      for (const r of rocks) { r.x -= speed * d; if (graceLeft <= 0 && hit(r)) return end('You crashed into a stone!'); }
       for (const f of flags) {
         f.x -= speed * d;
         if (!f.passed && f.x <= px()) { f.passed = true; levelUp(f.number, px(), py - shH() * .22) }
