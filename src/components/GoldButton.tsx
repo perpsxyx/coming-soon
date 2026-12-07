@@ -29,3 +29,5 @@ export default function GoldButton({ href, children, variant = "gold", className
     <button type={type} onClick={onClick} disabled={disabled} className={cls}>{inner}</button>
   );
 }
+
+// reset
