@@ -701,6 +701,7 @@
       raider = c.raider && { ...c.raider };
       courseSeeds.splice(0, 3, ...c.seeds);
       py *= H / c.H;
+      if (portraitFlight()) { py = startY(); vy = 0 } // mobile: retry starts from the middle of the screen, not from where the ship died
       for (const item of [...rocks, ...gold, ...flags, ...vents, ...fireballs, ...bolts, ...playerBolts, ...(raider ? [raider] : [])]) {
         item.x *= W / c.W;
         if ('y' in item) item.y *= H / c.H;

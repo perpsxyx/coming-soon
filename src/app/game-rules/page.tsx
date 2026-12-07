@@ -47,6 +47,7 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
           "Watch for level flags. When you complete a level, a flag appears and a notification confirms your progress.",
           "Retry after game over. Select Retry to continue from where your run ended.",
           "Pick up where you left off. If you close the game, sign back in with the same email address to resume your saved progress.",
+          "Your leaderboard position is determined by your level and points. For example, if two players reach Level 500, the player with the higher number of points will rank higher on the leaderboard.",
         ],
       },
     ],
