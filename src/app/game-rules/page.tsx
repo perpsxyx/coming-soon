@@ -97,11 +97,19 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         type: "p",
-        text: "Yes. If you start again from zero and finish in the daily top 3 in a later round, we’ll announce your name on Discord again and reserve another $10K account for you, while accounts are available. A previous win does not move your reward to the next player in the rankings.",
+        text: "Yes, you can win a maximum of two $10K trading accounts per player.",
+      },
+      {
+        type: "p",
+        text: "If you start again from zero and finish in the daily top 3 in a later round, we’ll announce your name on Discord again and reserve another $10K account for you, subject to availability.",
       },
       {
         type: "example",
-        text: "For example, if you finish 1st on Monday and then 3rd on Tuesday after starting from zero, you earn two separate $10K trading accounts.",
+        text: "For example, if you finish 1st on Monday and 3rd on Tuesday after starting from zero, you’ll earn two separate $10K trading accounts.",
+      },
+      {
+        type: "p",
+        text: "Once you reach the two-account limit, you’ll no longer be eligible for additional rewards.",
       },
     ],
   },
