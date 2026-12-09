@@ -155,10 +155,30 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         type: "p",
-        text: "All $10,000 giveaway accounts are subject to a maximum payout of 3% ($300 per account).",
+        text: "All $10,000 giveaway accounts are subject to a maximum payout of 3%.",
       },
     ],
   },
+
+  {
+    title: "Maximum Payout Limit Free Trading Accounts",
+    blocks: [
+      {
+        type: "p",
+        text: "All free trading accounts awarded through Perpeye giveaways are subject to a maximum payout limit of 3% of the initial account size per payout request.",
+      },
+      {
+        type: "example",
+        text: "For example, a $10,000 free trading account has a maximum payout limit of $300 per request.",
+      },
+      {
+        type: "p",
+        text: "This rule applies exclusively to free giveaway accounts and does not apply to purchased trading accounts. All other applicable trading and payout rules remain in effect.",
+      },
+    ],
+  },
+
+
 ];
 
 const BODY = "text-[14px] leading-[21px] text-[#8a8a8a] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*21)]"; // same as the home page tagline
