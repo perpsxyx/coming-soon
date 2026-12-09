@@ -150,6 +150,15 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
       },
     ],
   },
+  {
+    title: "Giveaway Account Payout Policy",
+    blocks: [
+      {
+        type: "p",
+        text: "All $10,000 giveaway accounts are subject to a maximum payout of 3% ($300 per account).",
+      },
+    ],
+  },
 ];
 
 const BODY = "text-[14px] leading-[21px] text-[#8a8a8a] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*21)]"; // same as the home page tagline
