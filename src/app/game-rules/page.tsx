@@ -140,6 +140,16 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     title: "How Long Will the Giveaway Run?",
     blocks: [{ type: "p", text: "The $1M Trading Account Giveaway will run for 34 days." }],
   },
+
+  {
+    title: "Participation Limit & Fair Play",
+    blocks: [
+      {
+        type: "p",
+        text: "Each player may participate up to two times. Using different email addresses to bypass this limit and win additional accounts will be considered cheating. Violators will be denied access to their giveaway accounts after launch.",
+      },
+    ],
+  },
 ];
 
 const BODY = "text-[14px] leading-[21px] text-[#8a8a8a] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*21)]"; // same as the home page tagline
