@@ -11,6 +11,33 @@
  *   // saved = { points, level, attempts }  (new totals, show them in the HUD)
  */
 (function () {
+  // Devtools shortcuts / right click bhi game iframe ke andar block (iframe ke key events parent tak nahi jate).
+  if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("keydown", function (e) {
+      var c = e.code || "", mod = e.ctrlKey || e.metaKey;
+      if (
+        e.key === "F12" ||
+        (mod && e.shiftKey && ["KeyI", "KeyJ", "KeyC", "KeyK"].indexOf(c) > -1) ||
+        (e.metaKey && e.altKey && ["KeyI", "KeyJ", "KeyC", "KeyU"].indexOf(c) > -1) ||
+        (mod && (c === "KeyU" || c === "KeyS"))
+      ) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    // Game sirf /play ke andar (iframe) chale. Seedha /game/game.html khola to /play pe bhejo (wahan bhi guard hai).
+    if (window.top === window) { location.replace("/play"); return; }
+
+    // DevTools khulte hi (menu se bhi) game band: "debugger" sirf DevTools khuli ho to rukta hai.
+    var probe = new Function("debugger");
+    setInterval(function () {
+      var t = performance.now();
+      probe();
+      if (performance.now() - t > 100) {
+        try { window.top.location.replace("/"); } catch (e) { location.replace("/"); }
+      }
+    }, 1000);
+  }
+
   var runId = null;
   var runP = null; // pending startRun() so a very fast game over still finds its runId
 

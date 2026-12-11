@@ -99,5 +99,6 @@ async function ensureIndexes(db: Db) {
     db.collection("otps").createIndex({ email: 1 }, { unique: true }),
     db.collection("ratelimits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection("winners").createIndex({ round: 1, rank: 1 }, { unique: true }),
+    db.collection("blocked").createIndex({ email: 1 }, { unique: true }), // admin-blocked emails
   ]);
 }

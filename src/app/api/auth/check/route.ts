@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/mongodb";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { bad, hasUsername, isEmail, json, normalizeEmail } from "@/lib/http";
+import { isBlocked, BLOCKED_MSG } from "@/lib/blocked";
 
 export const runtime = "nodejs";
 
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     const email = normalizeEmail(body?.email);
     if (!isEmail(email)) return bad("Enter a valid email", 400, "INVALID_EMAIL");
+    if (await isBlocked(email)) return bad(BLOCKED_MSG, 403, "BLOCKED"); // blocked email: no login, no signup
 
     const found = await (await getDb())
       .collection("players")

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Row = { rank: number; username: string; email: string; level: number; attempts: number; points: number; xFollowed: boolean };
+type Blocked = { email: string; username: string | null; blockedAt: string };
 type Win = { round: number; rank: number; username: string; email: string; points: number; level: number; announcedAt: string; day: string };
 type Data = {
   totalAccounts: number; reserved: number; remaining: number; ended: boolean; nextRound: number; roundsDone: number;
@@ -112,6 +113,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState<Win[] | null>(null);
+  const [blocked, setBlocked] = useState<Blocked[]>([]);
+  const [blockQ, setBlockQ] = useState("");
+  const [blockMsg, setBlockMsg] = useState("");
+  const [blockBusy, setBlockBusy] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/dashboard", { credentials: "include", cache: "no-store" });
@@ -120,7 +125,42 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     setD(await res.json());
   }, [onLogout]);
 
-  useEffect(() => { load(); }, [load]);
+  const loadBlocked = useCallback(async () => {
+    const res = await fetch("/api/admin/block", { credentials: "include", cache: "no-store" });
+    if (res.ok) setBlocked((await res.json()).blocked ?? []);
+  }, []);
+
+  useEffect(() => { load(); loadBlocked(); }, [load, loadBlocked]);
+
+  /** q = email or username. Block = login/signup/game band + saara data delete + foran logout. */
+  async function blockPlayer(q: string) {
+    const query = q.trim();
+    if (!query || blockBusy) return;
+    if (!window.confirm(`Block "${query}"?\n\nThe player is logged out right away, can't log in, sign up or play, and ALL their points/level/progress are deleted. This cannot be undone.`)) return;
+    setBlockBusy(true); setBlockMsg("");
+    const res = await fetch("/api/admin/block", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }),
+    });
+    const r = await res.json().catch(() => ({}));
+    if (res.status === 401) { setBlockBusy(false); return onLogout(); }
+    setBlockMsg(res.ok ? `Blocked ${r.username ? `${r.username} (${r.email})` : r.email}.` : r.error || "Failed.");
+    if (res.ok) setBlockQ("");
+    await Promise.all([load(), loadBlocked()]);
+    setBlockBusy(false);
+  }
+
+  async function unblock(email: string) {
+    if (blockBusy || !window.confirm(`Unblock ${email}? They can sign up again (old data is not restored).`)) return;
+    setBlockBusy(true); setBlockMsg("");
+    const res = await fetch("/api/admin/block", {
+      method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }),
+    });
+    const r = await res.json().catch(() => ({}));
+    if (res.status === 401) { setBlockBusy(false); return onLogout(); }
+    setBlockMsg(res.ok ? `Unblocked ${email}.` : r.error || "Failed.");
+    await loadBlocked();
+    setBlockBusy(false);
+  }
 
   async function announce() {
     if (!confirm) { setConfirm(true); setTimeout(() => setConfirm(false), 6000); return; }
@@ -217,6 +257,43 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </div>
         </section>
 
+        {/* block players */}
+        <section className="mt-6 border border-white/10 bg-[#181818] p-5">
+          <h2 className="text-lg">Block player</h2>
+          <p className="mt-1 text-[13px] text-white/50">
+            Blocked players are logged out immediately, can&apos;t log in, sign up or play again, and all their points / level / progress are deleted.
+          </p>
+          <form
+            onSubmit={(e) => { e.preventDefault(); blockPlayer(blockQ); }}
+            className="mt-3 flex flex-wrap gap-2"
+          >
+            <input
+              value={blockQ}
+              onChange={(e) => setBlockQ(e.target.value)}
+              placeholder="Email or username"
+              className="h-10 min-w-[240px] flex-1 border border-[#2e2e2e] bg-[#1c1c1c] px-3 text-[13px] text-white placeholder:text-[#666] focus:border-[#8f7a45] focus:outline-none"
+            />
+            <button disabled={blockBusy || !blockQ.trim()} className="h-10 bg-red-500/80 px-5 text-[13px] text-white hover:bg-red-500 disabled:opacity-40">
+              {blockBusy ? "Please wait..." : "Block"}
+            </button>
+          </form>
+          {blockMsg && <p className="mt-2 text-[13px] text-white/70">{blockMsg}</p>}
+          <h3 className="mt-4 text-[14px] text-white/70">Blocked ({blocked.length})</h3>
+          {blocked.length === 0 && <p className="mt-1 text-[13px] text-white/40">No blocked players.</p>}
+          <ul className="mt-2 max-h-[260px] divide-y divide-white/5 overflow-auto text-[13px]">
+            {blocked.map((b) => (
+              <li key={b.email} className="flex items-center justify-between gap-3 py-2">
+                <span>
+                  {b.username ?? "-"} <span className="text-white/40">({b.email}) · {day(b.blockedAt)}</span>
+                </span>
+                <button onClick={() => unblock(b.email)} disabled={blockBusy} className="border border-white/15 px-3 py-1 text-[12px] hover:bg-white/5 disabled:opacity-40">
+                  Unblock
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* winners history */}
         <section className="mt-6 border border-white/10 bg-[#181818] p-5">
           <h2 className="text-lg">Winners by round</h2>
@@ -246,13 +323,18 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="mt-3 max-h-[480px] overflow-auto">
             <table className="w-full min-w-[560px] text-left text-[13px]">
               <thead className="sticky top-0 bg-[#181818] text-white/40">
-                <tr><th className="py-2">#</th><th>Player</th><th>Email</th><th>Level</th><th>Attempts</th><th className="text-right">Points</th></tr>
+                <tr><th className="py-2">#</th><th>Player</th><th>Email</th><th>Level</th><th>Attempts</th><th className="text-right">Points</th><th></th></tr>
               </thead>
               <tbody>
                 {d.top100.map((r) => (
                   <tr key={r.rank} className="border-t border-white/5">
                     <td className="py-2 text-white/50">{r.rank}</td><td>{r.username}</td><td className="text-white/60">{r.email}</td>
                     <td className="text-[#47b847]">{r.level}</td><td>{r.attempts}</td><td className="text-right">{fmt(r.points)}</td>
+                    <td className="pl-3 text-right">
+                      <button onClick={() => blockPlayer(r.email)} disabled={blockBusy} className="border border-red-500/50 px-2 py-0.5 text-[11px] text-red-300 hover:bg-red-500/20 disabled:opacity-40">
+                        Block
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

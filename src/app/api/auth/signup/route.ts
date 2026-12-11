@@ -1,5 +1,6 @@
 import { getDb, PlayerDoc } from "@/lib/mongodb";
-import { createSession } from "@/lib/session";
+import { createSession, clearSession } from "@/lib/session";
+import { isBlocked, BLOCKED_MSG } from "@/lib/blocked";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { bad, hasUsername, isEmail, json, normalizeEmail } from "@/lib/http";
 
@@ -27,6 +28,11 @@ export async function POST(req: Request) {
     if (!Number.isInteger(avatar) || avatar < 0 || avatar >= AVATARS) return bad("Pick an avatar", 400, "INVALID_AVATAR");
 
     if (!(await rateLimit(`signup:${clientIp(req)}`, 30, 3600))) return bad("Too many tries. Try again later.", 429, "RATE_LIMIT");
+
+    if (await isBlocked(email)) {
+      clearSession();
+      return bad(BLOCKED_MSG, 403, "BLOCKED");
+    }
 
     const players = (await getDb()).collection<Omit<PlayerDoc, "_id">>("players");
     const now = new Date();

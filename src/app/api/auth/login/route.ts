@@ -1,5 +1,6 @@
 import { getDb, PlayerDoc } from "@/lib/mongodb";
-import { createSession } from "@/lib/session";
+import { createSession, clearSession } from "@/lib/session";
+import { isBlocked, BLOCKED_MSG } from "@/lib/blocked";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 import { bad, isEmail, json, normalizeEmail } from "@/lib/http";
 
@@ -17,6 +18,10 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     const email = normalizeEmail(body?.email);
     if (!isEmail(email)) return bad("Enter a valid email", 400, "INVALID_EMAIL");
+    if (await isBlocked(email)) {
+      clearSession();
+      return bad(BLOCKED_MSG, 403, "BLOCKED");
+    }
 
     const players = (await getDb()).collection<PlayerDoc>("players");
     const now = new Date();

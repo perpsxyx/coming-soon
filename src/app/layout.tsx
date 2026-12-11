@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { site } from "@/config/site";
+import DevtoolsGuard from "@/components/DevtoolsGuard";
 
 export const metadata: Metadata = {
   title: site.title,
@@ -20,7 +21,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="font-montreal">{children}</body>
+      <body className="font-montreal">
+        {children}
+        <DevtoolsGuard />
+      </body>
     </html>
   );
 }
