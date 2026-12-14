@@ -165,7 +165,7 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     blocks: [
       {
         type: "p",
-        text: "All free trading accounts awarded through Perpeye giveaways are subject to a maximum payout limit of 3% of the initial account size per payout request.",
+        text: "All free trading accounts awarded through Perpeye giveaways are subject to a maximum payout limit of 3% of the initial account size per payout request The accounts will have a consist of a single funded stage only.",
       },
       {
         type: "example",
