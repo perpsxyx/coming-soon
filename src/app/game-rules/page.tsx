@@ -93,6 +93,15 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     ],
   },
   {
+    title: "Inactivity & Fair Play Policy",
+    blocks: [
+      {
+        type: "p",
+        text: "If you remain inactive for more than 2 days or play briefly just to maintain your participation without genuinely competing, your points, attempts, and level will be reset to zero. Such behavior is considered unfair to dedicated players who invest their time and effort.",
+      },
+    ],
+  },
+  {
     title: "Can you earn more than one account?",
     blocks: [
       {
