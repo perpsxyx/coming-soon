@@ -29,17 +29,7 @@ export default function Header() {
       </Link>
 
       <div className="flex items-center gap-2 md:gap-[calc(var(--u)*12)]">
-        <Link
-          href="/leaderboard"
-          className="flex h-10 items-center justify-center gap-2 bg-white px-3 text-[12px] leading-none text-black md:box-border md:h-[calc(var(--u)*39)] md:w-[calc(var(--u)*173)] md:gap-[calc(var(--u)*7)] md:px-0 md:py-0 md:text-[length:calc(var(--u)*12.5)]"
-        >
-          {/* max-sm:hidden = visible by default, hidden only on small phones */}
-          <span className="max-sm:hidden">View Leaderboard</span>
-          <span className="sm:hidden">Leaderboard</span>
-          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-black text-white md:h-[calc(var(--u)*16)] md:w-[calc(var(--u)*16)]">
-            <FiArrowRight className="h-2.5 w-2.5 md:h-[calc(var(--u)*10)] md:w-[calc(var(--u)*10)]" />
-          </span>
-        </Link>
+        
         <SocialButton href={site.discordUrl} label="Discord">
           <FaDiscord className="h-[1em] w-[1em]" />
         </SocialButton>
