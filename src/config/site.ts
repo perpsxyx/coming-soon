@@ -8,7 +8,7 @@ export const site = {
   tagline:
     "Join the waitlist for early access to Perpeye, get launch updates, and be among the first to trade perpetuals on the platform.",
   telegramUrl: "https://t.me/+f9ycSCJyVLExNTNk",
-  discordUrl: "https://discord.gg/Y4Z2rZERV",
+  discordUrl: "https://discord.gg/FfksttfBNt",
   xUrl: "https://x.com/Perpeye_xyz",
   xHandle: "@Perpeye_xyz",
   leaderboardPeriod: "Dec 5, 2026 – Present",
